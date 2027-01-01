@@ -77,6 +77,29 @@ enum Service {
     }
     func refresh() async {
         status = try? JSONDecoder().decode(Status.self, from: await Service.call(["cmd": "status"]))
+        warn()
+    }
+    /// Yazılamayan diski, panel hiç açılmasa da bir kez söyler. Disk çıkarılınca unutulur.
+    private var warned: Set<String> = []
+    private func warn() {
+        let bad = volumes.filter { $0.state == "mounted" && ["unclean", "hibernated"].contains($0.reason) }
+        warned.formIntersection(bad.map(\.bsd))
+        guard let v = bad.first(where: { !warned.contains($0.bsd) }) else { return }
+        warned.insert(v.bsd)
+        // Pencere açıkken durum yenilemesi beklemesin diye ayrı bir turda gösterilir.
+        DispatchQueue.main.async { Self.alert(v) }
+    }
+    private static func alert(_ v: Volume) {
+        let t = L10n.shared, a = NSAlert()
+        a.alertStyle = .warning
+        a.icon = NSImage(named: "AppIcon")
+        a.messageText = "\(v.name): \(t("problemTitle"))"
+        a.informativeText = v.reason == "hibernated" ? t("noteHibernated") : t("problemBody") + "\n\n" + t("problemRepair")
+        a.addButton(withTitle: t("close"))
+        a.addButton(withTitle: t("open"))
+        a.window.level = .floating
+        NSApp.activate(ignoringOtherApps: true)
+        if a.runModal() == .alertSecondButtonReturn, let m = v.mount { NSWorkspace.shared.open(URL(fileURLWithPath: m)) }
     }
     func send(_ cmd: String, _ bsd: String, _ extra: [String: Any] = [:], then: @escaping () -> Void = {}) {
         busy.insert(bsd); error = nil

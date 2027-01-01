@@ -103,7 +103,6 @@ struct VolumeRow: View {
     private var note: String? {
         switch v.reason {
         case "hibernated": t("noteHibernated")
-        case "unclean": t("noteUnclean")
         case "device": t("noteDevice")
         default: v.dirty && v.writable ? t("noteDirty") : nil
         }
@@ -124,10 +123,21 @@ struct VolumeRow: View {
                 Text(t("space", ["free": t.size(free), "total": t.size(v.total)])).font(.caption).foregroundStyle(.secondary)
             }
             if !v.message.isEmpty { Text(t.error(v.message)).font(.callout).foregroundStyle(.red).fixedSize(horizontal: false, vertical: true) }
+            if v.reason == "unclean" && v.mounted { problem }
             if let note { Text(note).font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true) }
             if confirmForce { force } else { buttons }
         }
         .padding(10).background(.quaternary.opacity(0.5), in: .rect(cornerRadius: 8))
+    }
+    private var problem: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Label(t("problemTitle"), systemImage: "exclamationmark.triangle.fill").fontWeight(.semibold)
+            Text(t("problemBody")).foregroundStyle(.secondary)
+            Text(t("problemRepair"))
+        }
+        .font(.callout).fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(8).background(.orange.opacity(0.18), in: .rect(cornerRadius: 6))
     }
     private var buttons: some View {
         ViewThatFits(in: .horizontal) {
