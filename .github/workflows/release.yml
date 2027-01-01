@@ -24,7 +24,12 @@ jobs:
       - run: UNIVERSAL=1 ./build.sh
       - name: Package
         run: |
-          ditto -c -k --keepParent "dist/Çilingir.app" Cilingir.zip
+          ditto -c -k --norsrc --noextattr --keepParent "dist/Çilingir.app" Cilingir.zip
+          # İndirenin açacağı hali sına: imza bozulmamış, iki mimari de var
+          unzip -q Cilingir.zip -d check
+          codesign --verify --deep --strict check/*.app
+          lipo check/*.app/Contents/MacOS/Cilingir -verify_arch arm64 x86_64
+          lipo "$(echo check/*.app)/Contents/Resources/Cilingir Service.app/Contents/MacOS/cilingir" -verify_arch arm64 x86_64
           shasum -a 256 Cilingir.zip > Cilingir.zip.sha256
       - uses: softprops/action-gh-release@v2
         with:
