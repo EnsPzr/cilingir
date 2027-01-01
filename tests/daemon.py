@@ -49,6 +49,8 @@ try:
     open(vol(CC)['mount']+'/son','w').write('veri'*1000)
     d.terminate(); assert d.wait(20)==0; print('  ok servis kapanırken ayırdı'); check(c)
     sh('hdiutil','detach',CC); d=start(); until(lambda: os.path.exists(W+'/ctl.sock') and not time.sleep(.5) and rq(cmd='status'),'servis yeniden ayakta')
+    k=img('k','Sorunlu'); sh('python3',R+'/tests/dirtylog.py',k); h=open(k,'rb').read(); K=attach(k); devs.append(K); v=until(lambda:(v:=vol(K)) and v['state']=='mounted' and v,'sorunlu disk bağlandı'); assert v['readonly'] and v['reason']=='unclean',v
+    assert rq(cmd='unmount',bsd=K)['ok'] and rq(cmd='mount',bsd=K,force=True)['ok']; v=vol(K); assert v['readonly'] and v['reason']=='unclean',v; assert rq(cmd='eject',bsd=K)['ok'] and open(k,'rb').read()==h; print('  ok zorlanamıyor, diske tek bayt yazılmadı')
     R_=attach(c,'-readonly'); devs.append(R_); v=until(lambda:(v:=vol(R_)) and v['state']=='mounted' and v,'yazma korumalı disk'); assert v['readonly'] and v['reason']=='device',v; assert rq(cmd='eject',bsd=R_)['ok']
     e=W+'/e.img'; sh('mkfile','-n','300m',e); E=attach(e); devs.append(E); until(lambda: any(x['bsd']==E for x in rq(cmd='status')['disks']),'boş disk listede')
     r=rq(cmd='erase',bsd=E,label='a/b'); assert not r['ok']; r=rq(cmd='erase',bsd='disk0',label='X'); assert not r['ok'],r; print('  ok iç disk silme reddedildi:',r['error'])

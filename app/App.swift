@@ -88,7 +88,6 @@ struct VolumeRow: View {
     @ObservedObject private var t = L10n.shared
     @EnvironmentObject var model: Model
     let v: Volume
-    @State private var confirmForce = false
     private var waiting: Bool { v.state == "busy" || model.busy.contains(v.bsd) }
 
     private var line: (String, Color) {
@@ -125,7 +124,7 @@ struct VolumeRow: View {
             if !v.message.isEmpty { Text(t.error(v.message)).font(.callout).foregroundStyle(.red).fixedSize(horizontal: false, vertical: true) }
             if v.reason == "unclean" && v.mounted { problem }
             if let note { Text(note).font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true) }
-            if confirmForce { force } else { buttons }
+            buttons
         }
         .padding(10).background(.quaternary.opacity(0.5), in: .rect(cornerRadius: 8))
     }
@@ -150,23 +149,10 @@ struct VolumeRow: View {
                 Button(t("open")) { if let m = v.mount { NSWorkspace.shared.open(URL(fileURLWithPath: m)) } }
                 Button(t("eject")) { model.send("eject", v.bsd) }
             }
-            if !v.writable && v.reason != "hibernated" && v.reason != "device" {
-                if v.reason == "unclean" { Button(t("forceAsk")) { confirmForce = true } }
-                else { Button(v.mounted ? t("mountWritable") : t("mount")) { model.send("mount", v.bsd) } }
+            // Sorunlu diskte yazmayı zorlamak yok: önce Windows'ta onarılmalı.
+            if !v.writable && v.reason.isEmpty {
+                Button(v.mounted ? t("mountWritable") : t("mount")) { model.send("mount", v.bsd) }
             }
-    }
-    private var force: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(t("forceBody")).font(.callout).fixedSize(horizontal: false, vertical: true)
-            HStack {
-                Button(t("cancel")) { confirmForce = false }
-                Button(t("forceDo"), role: .destructive) {
-                    confirmForce = false
-                    let b = v.bsd, m = model
-                    m.send("unmount", b) { m.send("mount", b, ["force": true]) }
-                }
-            }
-        }
     }
 }
 

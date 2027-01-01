@@ -93,12 +93,12 @@ impl Daemon {
     }
     fn ours(m: &Media) -> bool { m.kind.eq_ignore_ascii_case("ntfs") && !m.internal }
 
-    fn spawn_mount(&'static self, bsd: String, force: bool) {
-        thread::spawn(move || { let _ = self.mount(&bsd, force); });
+    fn spawn_mount(&'static self, bsd: String) {
+        thread::spawn(move || { let _ = self.mount(&bsd); });
     }
 
     /// Yazılabilir bağlar; olmazsa nedeni kaydedip macOS'in salt okunur sürücüsüne bırakır.
-    fn mount(&self, bsd: &str, force: bool) -> Res<()> {
+    fn mount(&self, bsd: &str) -> Res<()> {
         {
             let mut s = self.st();
             if s.erasing.as_deref() == Some(whole(bsd)) { return Err("errBusy".into()) }
@@ -106,7 +106,7 @@ impl Daemon {
             if matches!(v.st, St::Busy | St::Mounted) { return Err("already mounted".into()) }
             v.st = St::Busy; v.parked = false; v.allow_native = false; v.msg.clear(); v.reason.clear();
         }
-        let r = self.try_mount(bsd, force);
+        let r = self.try_mount(bsd);
         if let Err(e) = &r {
             log(format!("{bsd}: {e}"));
             {
@@ -156,7 +156,7 @@ impl Daemon {
         Err("could not create the mount point".into())
     }
 
-    fn try_mount(&self, bsd: &str, force: bool) -> Res<()> {
+    fn try_mount(&self, bsd: &str) -> Res<()> {
         let m = self.st().vols.get(bsd).ok_or("disk not found")?.m.clone();
         let (uid, gid) = if self.dev.is_some() { unsafe { (libc::getuid(), libc::getgid()) } } else { Self::console_user() };
         if uid == 0 && self.dev.is_none() { return Err("no user is logged in".into()) }
@@ -171,19 +171,18 @@ impl Daemon {
         if self.dev.is_none() { chown(&dir, Some(uid), Some(gid)).map_err(|e| e.to_string())? }
         let sock = dir.join("s");
         let mnt = self.mount_point(&m.name, uid, gid)?;
-        let r = self.start(bsd, fd, &sock, &mnt, uid, gid, !m.writable, force);
+        let r = self.start(bsd, fd, &sock, &mnt, uid, gid, !m.writable);
         if r.is_err() { let _ = fs::remove_dir(&mnt); let _ = fs::remove_dir_all(&dir); }
         r
     }
 
     #[allow(clippy::too_many_arguments)]
-    fn start(&self, bsd: &str, fd: OwnedFd, sock: &Path, mnt: &Path, uid: u32, gid: u32, ro: bool, force: bool) -> Res<()> {
+    fn start(&self, bsd: &str, fd: OwnedFd, sock: &Path, mnt: &Path, uid: u32, gid: u32, ro: bool) -> Res<()> {
         let mut c = Command::new(std::env::current_exe().map_err(|e| e.to_string())?);
         c.arg("serve").args(["--dev", "/dev/fd/3", "--uid", &uid.to_string(), "--gid", &gid.to_string()])
             .arg("--socket").arg(sock).arg("--mnt").arg(mnt)
             .stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::inherit()).process_group(0);
         if ro { c.arg("--ro"); }
-        if force { c.arg("--force"); }
         if self.dev.is_none() { c.args(["--drop", "4294967294"]); } // nobody
         let raw = fd.as_raw_fd();
         unsafe {
@@ -328,7 +327,7 @@ impl Daemon {
             if let Some(m) = m {
                 da::Handler::seen(self, m);
                 // Otomatik bağlama kapalıysa bile yeni silinen diski kullanıma aç.
-                if !self.st().auto { self.spawn_mount(part, false) }
+                if !self.st().auto { self.spawn_mount(part) }
                 return Ok(());
             }
             thread::sleep(Duration::from_millis(100));
@@ -412,7 +411,7 @@ impl Daemon {
         if !bsd.is_empty() && !valid_bsd(&bsd) { return json!({ "ok": false, "error": "invalid disk" }) }
         let r = match q["cmd"].as_str().unwrap_or("") {
             "status" => return self.status(),
-            "mount" => self.mount(&bsd, q["force"] == true),
+            "mount" => self.mount(&bsd),
             "unmount" => self.unmount(&bsd),
             "eject" => self.eject(&bsd),
             "erase" => self.erase(&bsd, q["label"].as_str().unwrap_or("")),
@@ -473,7 +472,7 @@ impl da::Handler for Daemon {
         if v.st == St::Native && m.path.is_none() { v.st = St::Idle }
         v.m = m;
         if isnew && v.m.path.is_some() && !auto { v.st = St::Native }
-        if isnew && auto && !erasing { drop(g); me.spawn_mount(bsd, false) }
+        if isnew && auto && !erasing { drop(g); me.spawn_mount(bsd) }
     }
 
     fn gone(&self, bsd: &str) {
