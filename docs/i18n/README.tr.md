@@ -38,22 +38,26 @@ onları taktığın anda yazılabilir olarak bağlar.
 
 ## Kurulum
 
-macOS 14 ya da üstü, [Rust](https://rustup.rs) ve Xcode komut satırı araçları (`xcode-select --install`) gerekir.
+macOS 14 ya da üstü gerekir.
+
+1. [Releases](https://github.com/EnsPzr/cilingir/releases) sayfasından `Cilingir.zip` dosyasını indir, aç, **Çilingir**'i Uygulamalar'a taşıyıp çalıştır. Apple geliştirici sertifikasıyla imzalı olmadığı için macOS ilk açılışta engeller: **Sistem Ayarları → Gizlilik ve Güvenlik**'te aşağı inip **Yine de Aç** de.
+2. Menü çubuğundaki disk simgesine tıkla, **Servisi kur** de ve yönetici parolanı gir.
+3. NTFS disk tak. macOS ilk seferde **Tam Disk Erişimi** ister: **Ayarları aç** de, Finder'da seçili gelen "Cilingir Service"ni listeye sürükle ve anahtarını aç. Disk kendiliğinden bağlanır.
+
+Yeni sürüm kurup servisi güncellediğinde "Cilingir Service"i o listeden silip yeniden eklemen
+gerekir: macOS izni tam olarak o derlemeye bağlar.
+
+Kaldırmak için: dişli menüsü → **Servisi kaldır**, sonra uygulamayı sil.
+
+### Kaynaktan derleme
+
+[Rust](https://rustup.rs) ve Xcode komut satırı araçlarıyla (`xcode-select --install`):
 
 ```sh
 git clone https://github.com/EnsPzr/cilingir
 cd cilingir
-./build.sh
+./build.sh          # dist/Çilingir.app üretir
 ```
-
-1. `dist/Çilingir.app` dosyasını Uygulamalar'a taşıyıp aç.
-2. Menü çubuğundaki disk simgesine tıkla, **Servisi kur** de ve yönetici parolanı gir.
-3. NTFS disk tak. macOS ilk seferde **Tam Disk Erişimi** ister: **Ayarları aç** de, Finder'da seçili gelen "Cilingir Service"ni listeye sürükle ve anahtarını aç. Disk kendiliğinden bağlanır.
-
-Uygulama Apple geliştirici sertifikasıyla imzalı değil. Yeniden derleyip servisi güncellersen
-3. adımdaki izni silip tekrar eklemen gerekir.
-
-Kaldırmak için: dişli menüsü → **Servisi kaldır**, sonra uygulamayı sil.
 
 ## Bilmen gerekenler
 

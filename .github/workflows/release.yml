@@ -1,0 +1,34 @@
+name: Release
+
+# Bir sürüm etiketi (ör. v1.0.0) gönderildiğinde uygulamayı Apple Silicon ve Intel
+# için tek paket olarak derler ve GitHub Releases'a yükler.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
+      - name: Tag must match the version in Cargo.toml
+        run: test "$GITHUB_REF_NAME" = "v$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)"
+      - run: python3 tests/locales.py
+      - run: cargo test --locked
+      - run: UNIVERSAL=1 ./build.sh
+      - name: Package
+        run: |
+          ditto -c -k --keepParent "dist/Çilingir.app" Cilingir.zip
+          shasum -a 256 Cilingir.zip > Cilingir.zip.sha256
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            Cilingir.zip
+            Cilingir.zip.sha256
+          generate_release_notes: true
