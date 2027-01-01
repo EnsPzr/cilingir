@@ -40,7 +40,15 @@ mounts them as writable when you plug them in.
 
 You need macOS 14 or later.
 
-1. Download `Cilingir.zip` from [Releases](https://github.com/EnsPzr/cilingir/releases), unzip it, move **Çilingir** to Applications and open it. macOS blocks it the first time because it is not signed with an Apple developer certificate: open **System Settings → Privacy & Security**, scroll down and click **Open Anyway**.
+1. Install with [Homebrew](https://brew.sh):
+
+   ```sh
+   brew install --cask EnsPzr/tap/cilingir
+   ```
+
+   Or download `Cilingir.zip` from [Releases](https://github.com/EnsPzr/cilingir/releases), unzip it and move **Çilingir** to Applications.
+
+   Then open it. macOS blocks it the first time because it is not signed with an Apple developer certificate: open **System Settings → Privacy & Security**, scroll down and click **Open Anyway**.
 2. Click the disk icon in the menu bar, choose **Install service** and enter your administrator password.
 3. Plug in an NTFS disk. macOS asks for **Full Disk Access** the first time: click **Open Settings**, drag "Cilingir Service", already selected in Finder, into the list and turn it on. The disk is then mounted by itself.
 

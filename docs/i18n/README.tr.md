@@ -40,7 +40,15 @@ onları taktığın anda yazılabilir olarak bağlar.
 
 macOS 14 ya da üstü gerekir.
 
-1. [Releases](https://github.com/EnsPzr/cilingir/releases) sayfasından `Cilingir.zip` dosyasını indir, aç, **Çilingir**'i Uygulamalar'a taşıyıp çalıştır. Apple geliştirici sertifikasıyla imzalı olmadığı için macOS ilk açılışta engeller: **Sistem Ayarları → Gizlilik ve Güvenlik**'te aşağı inip **Yine de Aç** de.
+1. [Homebrew](https://brew.sh) ile kur:
+
+   ```sh
+   brew install --cask EnsPzr/tap/cilingir
+   ```
+
+   Ya da [Releases](https://github.com/EnsPzr/cilingir/releases) sayfasından `Cilingir.zip` dosyasını indir, aç ve **Çilingir**'i Uygulamalar'a taşı.
+
+   Sonra uygulamayı aç. Apple geliştirici sertifikasıyla imzalı olmadığı için macOS ilk açılışta engeller: **Sistem Ayarları → Gizlilik ve Güvenlik**'te aşağı inip **Yine de Aç** de.
 2. Menü çubuğundaki disk simgesine tıkla, **Servisi kur** de ve yönetici parolanı gir.
 3. NTFS disk tak. macOS ilk seferde **Tam Disk Erişimi** ister: **Ayarları aç** de, Finder'da seçili gelen "Cilingir Service"ni listeye sürükle ve anahtarını aç. Disk kendiliğinden bağlanır.
 
