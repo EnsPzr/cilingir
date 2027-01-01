@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b82f6"/><stop offset="1" stop-color="#1e3a8a"/></linearGradient>
+    <linearGradient id="top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dbe4f0"/></linearGradient>
+    <linearGradient id="front" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c3cfdf"/><stop offset="1" stop-color="#94a3b8"/></linearGradient>
+    <linearGradient id="key" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fcd34d"/><stop offset="1" stop-color="#f59e0b"/></linearGradient>
+  </defs>
+  <rect x="100" y="100" width="824" height="824" rx="186" fill="url(#bg)"/>
+  <!-- harici disk -->
+  <path d="M316 420 H708 Q738 420 748 448 L804 640 H220 L276 448 Q286 420 316 420 Z" fill="url(#top)"/>
+  <rect x="212" y="612" width="600" height="148" rx="40" fill="url(#front)"/>
+  <rect x="268" y="672" width="210" height="26" rx="13" fill="#475569"/>
+  <circle cx="738" cy="685" r="21" fill="#22c55e"/>
+  <!-- anahtar: kilitli diski açar -->
+  <g transform="translate(646 300) rotate(38)">
+    <path fill="url(#key)" fill-rule="evenodd" d="M0 -118 A118 118 0 0 1 34 113 V300 L0 336 L-34 300 V272 H-88 V222 H-34 V196 H-74 V146 H-34 V113 A118 118 0 0 1 0 -118 Z M0 -62 A44 44 0 1 0 0 26 A44 44 0 1 0 0 -62 Z"/>
+  </g>
+</svg>
