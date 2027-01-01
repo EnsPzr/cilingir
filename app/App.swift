@@ -28,7 +28,7 @@ struct Panel: View {
             else if erasing { EraseView { erasing = false } }
             else {
                 if model.status!.needFDA { fda }
-                if model.volumes.isEmpty { empty } else { ForEach(model.volumes) { VolumeRow(v: $0) } }
+                if model.volumes.isEmpty { empty; tip } else { ForEach(model.volumes) { VolumeRow(v: $0) } }
             }
             if let e = model.error {
                 HStack(alignment: .top) {
@@ -72,6 +72,11 @@ struct Panel: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(10).background(.orange.opacity(0.14), in: .rect(cornerRadius: 8))
+    }
+    private var tip: some View {
+        Label(t("safeTip"), systemImage: "lightbulb").font(.callout).foregroundStyle(.secondary)
+            .fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading)
+            .padding(10).background(.quaternary.opacity(0.5), in: .rect(cornerRadius: 8))
     }
     private var empty: some View {
         HStack(spacing: 10) {
@@ -131,6 +136,7 @@ struct VolumeRow: View {
     private var problem: some View {
         VStack(alignment: .leading, spacing: 4) {
             Label(t("problemTitle"), systemImage: "exclamationmark.triangle.fill").fontWeight(.semibold)
+            Text(t("problemWhy"))
             Text(t("problemBody")).foregroundStyle(.secondary)
             Text(t("problemRepair"))
         }

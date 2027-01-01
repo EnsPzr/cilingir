@@ -58,7 +58,8 @@ To remove it: gear menu → **Remove service**, then delete the app.
 ## What to know
 
 - **New software.** It has been tested on disk images; experience with physical disks is still limited. Keep a backup of important data.
-- **Always eject** before unplugging. Data reaches the disk about one second after it is written, and the NTFS journal is not used.
+- **In Windows, always choose “Safely Remove” before unplugging.** Otherwise the disk may open here as read-only: you can copy files from it, but not write to it. Your files are not lost. To fix it, connect the disk to Windows, run `chkdsk X: /f` as administrator (X is the disk's letter) and remove it safely. The same happens when Windows was hibernated or shut down with Fast Startup; then turn off Fast Startup and shut Windows down fully.
+- **On the Mac, always eject** before unplugging. Data reaches the disk about one second after it is written, and the NTFS journal is not used.
 - File permissions (`chmod`, `chown`) are not stored on the disk.
 - Log file: `/var/log/cilingir.log`
 

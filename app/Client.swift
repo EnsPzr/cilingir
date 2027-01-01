@@ -94,7 +94,7 @@ enum Service {
         a.alertStyle = .warning
         a.icon = NSImage(named: "AppIcon")
         a.messageText = "\(v.name): \(t("problemTitle"))"
-        a.informativeText = v.reason == "hibernated" ? t("noteHibernated") : t("problemBody") + "\n\n" + t("problemRepair")
+        a.informativeText = v.reason == "hibernated" ? t("noteHibernated") : [t("problemWhy"), t("problemBody"), t("problemRepair")].joined(separator: "\n\n")
         a.addButton(withTitle: t("close"))
         a.addButton(withTitle: t("open"))
         a.window.level = .floating

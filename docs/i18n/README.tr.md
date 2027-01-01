@@ -58,7 +58,8 @@ Kaldırmak için: dişli menüsü → **Servisi kaldır**, sonra uygulamayı sil
 ## Bilmen gerekenler
 
 - **Yeni bir yazılım.** Disk imajlarıyla sınandı, fiziksel disklerle deneyim henüz az. Önemli verinin yedeği olsun.
-- Çekmeden önce **mutlaka çıkar**. Yazılanlar diske yaklaşık bir saniye sonra iner, NTFS günlüğü kullanılmaz.
+- **Diski Windows'tan çekmeden önce mutlaka “Güvenle kaldır” de.** Yoksa disk burada salt okunur açılabilir: içinden kopyalarsın ama üzerine yazamazsın. Dosyaların silinmiş olmaz. Düzeltmek için diski Windows'a tak, yönetici olarak `chkdsk X: /f` çalıştır (X, diskin harfi) ve güvenle kaldır. Windows uyku kipindeyken ya da Hızlı Başlangıç ile kapatıldığında da aynısı olur; o zaman Hızlı Başlangıç'ı kapatıp Windows'u tam kapat.
+- Mac'te de çekmeden önce **mutlaka çıkar**. Yazılanlar diske yaklaşık bir saniye sonra iner, NTFS günlüğü kullanılmaz.
 - Dosya izinleri (`chmod`, `chown`) diske kaydedilmez.
 - Günlük dosyası: `/var/log/cilingir.log`
 
