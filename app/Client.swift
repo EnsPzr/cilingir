@@ -107,7 +107,11 @@ enum Service {
             do {
                 let d = try await Service.call(extra.merging(["cmd": cmd, "bsd": bsd]) { a, _ in a })
                 let r = try JSONSerialization.jsonObject(with: d) as? [String: Any]
-                if r?["ok"] as? Bool == true { then() } else { error = r?["error"] as? String ?? "?" }
+                if r?["ok"] as? Bool == true { then() } else {
+                    // İzin eksikse üstteki kart zaten söylüyor ve izin gelince kendiliğinden kalkıyor.
+                    let e = r?["error"] as? String ?? "?"
+                    error = e == "fdaTitle" ? nil : e
+                }
             } catch { self.error = error.localizedDescription }
             busy.remove(bsd)
             await refresh()
