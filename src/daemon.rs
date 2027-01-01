@@ -128,7 +128,7 @@ impl Daemon {
                 Ok(f) => { self.st().need_fda = false; return Ok(f.into()) }
                 // Apple'ın sürücüsü aygıtı bırakana kadar kısa süre bekle.
                 Err(e) if matches!(e.raw_os_error(), Some(libc::EBUSY | libc::EAGAIN)) && Instant::now() < end => thread::sleep(Duration::from_millis(200)),
-                Err(e) if matches!(e.raw_os_error(), Some(libc::EPERM)) => {
+                Err(e) if matches!(e.raw_os_error(), Some(libc::EPERM | libc::EACCES)) => {
                     self.st().need_fda = true;
                     return Err("fdaTitle".into());
                 }
@@ -351,10 +351,26 @@ impl Daemon {
         Ok(part)
     }
 
+    /// Tam Disk Erişimi sonradan verildiyse bekleyen diskleri kendiliğinden bağlar.
+    fn retry_permission(&'static self) {
+        let wait: Vec<String> = {
+            let g = self.st();
+            if !g.need_fda { return }
+            g.vols.iter().filter(|(_, v)| v.msg == "fdaTitle" && v.st != St::Busy && !v.parked).map(|(b, _)| b.clone()).collect()
+        };
+        // Bekleyen disk kalmadıysa uyarı da kalkar.
+        if wait.is_empty() { self.st().need_fda = false; return }
+        // Yalnızca okumak için açıp kapatır; macOS'in salt okunur bağlaması bozulmaz.
+        if std::fs::File::open(format!("/dev/r{}", wait[0])).is_err() { return }
+        self.st().need_fda = false;
+        for b in wait { self.spawn_mount(b) }
+    }
+
     /// Finder'dan çıkarmaları ve çöken köprüleri fark eder.
     fn watch(&'static self) -> ! {
-        loop {
+        for tick in 0u64.. {
             thread::sleep(Duration::from_secs(1));
+            if tick % 3 == 0 { self.retry_permission() }
             let now = mounts();
             let mut ejected = vec![];
             let mut crashed = vec![];
@@ -377,6 +393,7 @@ impl Daemon {
                 if let Some(v) = self.st().vols.get_mut(&b) { v.st = St::Error; v.parked = true; v.msg = "errLost".into() }
             }
         }
+        unreachable!()
     }
 
     fn status(&self) -> Value {

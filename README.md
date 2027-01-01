@@ -48,10 +48,10 @@ cd cilingir
 
 1. Move `dist/Çilingir.app` to Applications and open it.
 2. Click the disk icon in the menu bar, choose **Install service** and enter your administrator password.
-3. Plug in an NTFS disk. macOS asks for **Full Disk Access** the first time: click **Open Settings**, drag "Cilingir Service", already selected in Finder, into the list and turn it on. Then mount the disk again.
+3. Plug in an NTFS disk. macOS asks for **Full Disk Access** the first time: click **Open Settings**, drag "Cilingir Service", already selected in Finder, into the list and turn it on. The disk is then mounted by itself.
 
 The app is not signed with an Apple developer certificate. If you rebuild it and update the
-service, remove the permission in step 3 and add it again.
+service, remove "Cilingir Service" from that list and add it again: macOS ties the permission to the exact build.
 
 To remove it: gear menu → **Remove service**, then delete the app.
 

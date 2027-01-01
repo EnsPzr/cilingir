@@ -48,7 +48,7 @@ cd cilingir
 
 1. `dist/Çilingir.app` dosyasını Uygulamalar'a taşıyıp aç.
 2. Menü çubuğundaki disk simgesine tıkla, **Servisi kur** de ve yönetici parolanı gir.
-3. NTFS disk tak. macOS ilk seferde **Tam Disk Erişimi** ister: **Ayarları aç** de, Finder'da seçili gelen "Cilingir Service"ni listeye sürükle ve anahtarını aç. Sonra diski yeniden bağla.
+3. NTFS disk tak. macOS ilk seferde **Tam Disk Erişimi** ister: **Ayarları aç** de, Finder'da seçili gelen "Cilingir Service"ni listeye sürükle ve anahtarını aç. Disk kendiliğinden bağlanır.
 
 Uygulama Apple geliştirici sertifikasıyla imzalı değil. Yeniden derleyip servisi güncellersen
 3. adımdaki izni silip tekrar eklemen gerekir.
